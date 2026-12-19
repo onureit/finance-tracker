@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 import olzhas.nurseit.spring.entities.TransactionType;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -30,7 +31,8 @@ public class Transaction {
     @Column(name = "type")
     private TransactionType type;
 
-    @Column(name = "created_at", insertable = false, updatable = false)
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
     @Size(max = 255, message = "Description too long")
@@ -38,7 +40,7 @@ public class Transaction {
 
     @ManyToOne
     @JoinColumn(name = "account_id", referencedColumnName = "id")
-//    @JsonIgnore
+    @JsonIgnore
     private Account account;
 
 

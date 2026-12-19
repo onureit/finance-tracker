@@ -4,13 +4,15 @@ import olzhas.nurseit.spring.services.AiService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Mono;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.util.List;
 import java.util.Map;
 
 @Service
 public class AiServiceImpl implements AiService {
+
+    private static final String UNAVAILABLE = "Could not generate insights at this time.";
 
     @Value("${gemini.api.key}")
     private String apiKey;
@@ -40,21 +42,19 @@ public class AiServiceImpl implements AiService {
                     .header("Content-Type", "application/json")
                     .bodyValue(requestBody)
                     .retrieve()
-                    .onStatus(status -> status.value() == 429, res ->
-                            Mono.error(new RuntimeException("Rate limit exceeded — please wait a moment")))
-                    .onStatus(status -> status.is4xxClientError() || status.is5xxServerError(), res ->
-                            res.bodyToMono(String.class).flatMap(body -> {
-                                System.out.println("Gemini error response: " + body); // ← prints real error
-                                return Mono.error(new RuntimeException("Gemini error: " + body));
-                            }))
                     .bodyToMono(Map.class)
                     .block();
 
             return extractText(response);
 
+        } catch (WebClientResponseException.TooManyRequests e) {
+            return "⚠ Rate limit exceeded — please wait a moment";
+        } catch (WebClientResponseException e) {
+            System.out.println("Gemini error response: " + e.getResponseBodyAsString());
+            return UNAVAILABLE;
         } catch (RuntimeException e) {
             System.out.println("Exception: " + e.getMessage());
-            return "⚠ " + e.getMessage();
+            return UNAVAILABLE;
         }
     }
 
@@ -65,9 +65,9 @@ public class AiServiceImpl implements AiService {
             Map content = (Map) first.get("content");
             List parts = (List) content.get("parts");
             Map part = (Map) parts.get(0);
-            return (String) part.get("text");
+            return ((String) part.get("text")).replace("**", ""); // the page shows plain text, not Markdown
         } catch (Exception e) {
-            return "Could not generate insights at this time.";
+            return UNAVAILABLE;
         }
     }
 }

@@ -28,6 +28,7 @@ public class SecurityConfig {
 
                 // Define which endpoints are public vs protected
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/", "/index.html").permitAll() // ← the page itself
                         .requestMatchers("/auth/register").permitAll()  // ← public
                         .requestMatchers("/auth/login").permitAll()     // ← public
                         .requestMatchers("/swagger-ui.html").permitAll() // ← public

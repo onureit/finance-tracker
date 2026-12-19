@@ -691,17 +691,17 @@
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-label">Balance</div>
-                <div class="stat-value balance" id="statBalance">$0.00</div>
+                <div class="stat-value balance" id="statBalance">₸0.00</div>
                 <div class="stat-change">total net</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Income</div>
-                <div class="stat-value income" id="statIncome">$0.00</div>
+                <div class="stat-value income" id="statIncome">₸0.00</div>
                 <div class="stat-change">total earned</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Expenses</div>
-                <div class="stat-value expense" id="statExpense">$0.00</div>
+                <div class="stat-value expense" id="statExpense">₸0.00</div>
                 <div class="stat-change">total spent</div>
             </div>
         </div>
@@ -761,7 +761,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-    const API = 'http://localhost:8080';
+    const API = ''; // same server that served this page
+    const money = n => '₸' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     let token    = localStorage.getItem('ft_token');
     let username = localStorage.getItem('ft_username');
 
@@ -876,9 +877,9 @@
         const expense = txs.filter(t => t.type==='EXPENSE').reduce((s,t) => s + parseFloat(t.amount), 0);
         const balance = income - expense;
 
-        document.getElementById('statBalance').textContent = `${balance >= 0 ? '+' : ''}$${balance.toFixed(2)}`;
-        document.getElementById('statIncome').textContent  = `+$${income.toFixed(2)}`;
-        document.getElementById('statExpense').textContent = `-$${expense.toFixed(2)}`;
+        document.getElementById('statBalance').textContent = `${balance >= 0 ? '+' : '-'}${money(Math.abs(balance))}`;
+        document.getElementById('statIncome').textContent  = `+${money(income)}`;
+        document.getElementById('statExpense').textContent = `-${money(expense)}`;
         document.getElementById('txCount').textContent     = `${txs.length} transaction${txs.length !== 1 ? 's' : ''}`;
 
         const list = document.getElementById('txList');
@@ -891,7 +892,7 @@
         <div class="tx-desc">${t.description || '—'}</div>
         <div class="tx-meta">${t.type} · ${t.createdAt ? new Date(t.createdAt).toLocaleDateString() : 'just now'}</div>
       </div>
-      <div class="tx-amount ${t.type}">${t.type === 'INCOME' ? '+' : '-'}$${parseFloat(t.amount).toFixed(2)}</div>
+      <div class="tx-amount ${t.type}">${t.type === 'INCOME' ? '+' : '-'}${money(parseFloat(t.amount))}</div>
     </div>
   `).join('');
     }
